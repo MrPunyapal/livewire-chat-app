@@ -6,7 +6,6 @@ use App\Events\ChatUpdated;
 use App\Livewire\Chats\Save;
 use App\Models\Room;
 use App\Models\User;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 
@@ -29,15 +28,16 @@ it('validates the message field', function (): void {
         ->assertHasErrors(['message']);
 });
 
-it('checks for exception when roomId is invalid', function (): void {
+it('returns not found when roomId is invalid', function (): void {
     $this->actingAs(User::factory()->create());
 
-    expect(
-        fn () => Livewire::test(Save::class, ['roomId' => 123])
-            ->set('message', 'test message')
-            ->call('save')
-            ->assertNotFound()
-    )->toThrow(ModelNotFoundException::class);
+    Livewire::test(Save::class, ['roomId' => 123])
+        ->set('message', 'test message')
+        ->call('save')
+        ->assertNotFound();
+
+    $this->assertDatabaseCount('chats', 0);
+    Event::assertNotDispatched(ChatCreated::class);
 });
 
 it('can create a chat', function (): void {
