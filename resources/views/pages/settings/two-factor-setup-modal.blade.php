@@ -172,7 +172,7 @@ new class extends Component
                         @endfor
                     </div>
 
-                    <flux:icon.qr-code class="dark:text-accent-foreground relative z-20" />
+                    <flux:icon.qr-code class="relative z-20 dark:text-accent-foreground" />
                 </div>
             </div>
 
